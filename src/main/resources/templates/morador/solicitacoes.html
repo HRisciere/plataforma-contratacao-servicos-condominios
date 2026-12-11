@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Minhas solicitações')}"></head>
+<body>
+<div class="mobile-shell">
+  <div th:replace="~{fragments :: demoBar}"></div>
+  <div th:replace="~{fragments :: mobileTop}"></div>
+  <div class="phone-content">
+    <div class="d-flex align-items-center mb-2">
+      <h1 class="page-title">Minhas solicitações</h1>
+      <a th:href="@{/morador/nova}" class="btn btn-primary btn-sm ms-auto"><i class="bi bi-plus-lg"></i> Nova</a>
+    </div>
+    <div class="d-flex gap-2 mb-3">
+      <a th:href="@{/morador(filtro='todas')}" class="btn btn-sm rounded-pill"
+         th:classappend="${filtro == 'todas'} ? 'btn-primary' : 'btn-outline-secondary'">Todas</a>
+      <a th:href="@{/morador(filtro='andamento')}" class="btn btn-sm rounded-pill"
+         th:classappend="${filtro == 'andamento'} ? 'btn-primary' : 'btn-outline-secondary'">Em andamento</a>
+      <a th:href="@{/morador(filtro='finalizadas')}" class="btn btn-sm rounded-pill"
+         th:classappend="${filtro == 'finalizadas'} ? 'btn-primary' : 'btn-outline-secondary'">Finalizadas</a>
+    </div>
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div th:if="${#lists.isEmpty(itens)}" class="text-secondary">Nenhuma solicitação.</div>
+
+    <div th:each="it : ${itens}" th:with="s=${it.solicitacao}, a=${it.autorizacao}" class="req-card">
+      <div class="d-flex justify-content-between align-items-start">
+        <span class="req-id" th:text="'#' + ${s.id}">#1024</span>
+        <span th:replace="~{fragments :: status(${s.status})}"></span>
+      </div>
+      <div class="req-cat" th:text="${s.categoria.nome}">Elétrica</div>
+      <div class="meta"><i class="bi bi-person-gear"></i> <span th:text="${s.prestador.nomeExibicao}">Eletro Fácil</span>
+        · <i class="bi bi-calendar3"></i> <span th:text="${#temporals.format(s.dataDesejada, 'dd/MM')} + ' ' + ${#strings.toLowerCase(s.periodo.rotulo)}">20/10 manhã</span></div>
+      <div class="meta mt-1" th:text="'“' + ${s.descricao} + '”'">“Tomada da cozinha sem energia”</div>
+      <hr class="my-2">
+
+      <div th:switch="${s.status.name()}" class="meta">
+        <div th:case="'PENDENTE'"><i class="bi bi-hourglass-split"></i> Aguardando aprovação do síndico</div>
+        <div th:case="'APROVADA'"><i class="bi bi-check2"></i> Aprovada pelo síndico, aguardando o aceite do prestador
+          <span th:if="${a}" th:text="'· ' + ${#temporals.format(a.dataInicio, 'dd/MM')} + ', ' + ${a.horaInicio} + ' às ' + ${a.horaFim}"></span></div>
+        <div th:case="'ACEITA'"><i class="bi bi-calendar-check"></i> Prestador confirmado
+          <span th:if="${a}" th:text="'· ' + ${#temporals.format(a.dataInicio, 'dd/MM')} + (${a.dataFim != a.dataInicio} ? ' a ' + ${#temporals.format(a.dataFim, 'dd/MM')} : '') + ', ' + ${a.horaInicio} + ' às ' + ${a.horaFim}"></span>
+          <span th:if="${a}" class="code ms-1" th:text="${a.codigo}">PF-7K3Q</span></div>
+        <div th:case="'EM_EXECUCAO'"><i class="bi bi-tools"></i> Serviço em execução</div>
+        <div th:case="'RECUSADA'" class="text-danger"><i class="bi bi-x-circle"></i> <span th:text="${s.justificativaRecusa}"></span></div>
+        <div th:case="'RECUSADA_PRESTADOR'" class="text-danger"><i class="bi bi-x-circle"></i> <span th:text="${s.justificativaRecusa}"></span></div>
+        <div th:case="'CONCLUIDA'"><i class="bi bi-check2-circle text-success"></i>
+          Serviço concluído em <span th:text="${#temporals.format(s.concluidaEm, 'dd/MM')}"></span>.
+          Valor: <strong th:text="'R$ ' + ${#numbers.formatDecimal(s.valorCobrado, 1, 'POINT', 2, 'COMMA')}"></strong>
+          <span th:if="${s.garantiaDias != null and s.garantiaDias > 0}" th:text="' · Garantia: ' + ${s.garantiaDias} + ' dias'"></span></div>
+        <div th:case="'FINALIZADA'">
+          <div th:if="${it.pagamento}"><i class="bi bi-cash-coin"></i>
+            Pago <span th:text="'R$ ' + ${#numbers.formatDecimal(it.pagamento.valor, 1, 'POINT', 2, 'COMMA')} + ' via ' + ${it.pagamento.forma.rotulo} + ' em ' + ${#temporals.format(it.pagamento.registradoEm, 'dd/MM')}"></span></div>
+          <div class="d-flex justify-content-between align-items-center mt-1">
+            <span th:if="${it.avaliacao}"><span th:replace="~{fragments :: estrelas(${it.avaliacao.nota})}"></span> Avaliado</span>
+            <span th:if="${it.emGarantia}"><i class="bi bi-shield-check"></i> Garantia até <span th:text="${#temporals.format(s.garantiaAte, 'dd/MM/yyyy')}"></span></span>
+          </div>
+        </div>
+        <div th:case="'CANCELADA'"><i class="bi bi-slash-circle"></i> Cancelada</div>
+      </div>
+
+      <div class="d-flex gap-2 mt-2 justify-content-end">
+        <a th:if="${s.status.name() == 'RECUSADA_PRESTADOR'}" th:href="@{/morador/solicitacoes/{id}/outro-prestador(id=${s.id})}"
+           class="btn btn-primary btn-sm">Escolher outro prestador</a>
+        <form th:if="${statusCancelaveis.contains(s.status)}" th:action="@{/morador/solicitacoes/{id}/cancelar(id=${s.id})}" method="post"
+              onsubmit="return confirm('Cancelar esta solicitação?');">
+          <button class="btn btn-link btn-sm text-danger text-decoration-none p-0" type="submit">Cancelar</button>
+        </form>
+      </div>
+      <a th:if="${s.status.name() == 'CONCLUIDA'}" th:href="@{/morador/solicitacoes/{id}/confirmar(id=${s.id})}"
+         class="btn btn-primary w-100 mt-2"><i class="bi bi-cash-coin"></i> Confirmar e registrar pagamento</a>
+      <a th:if="${s.status.name() == 'FINALIZADA' and it.avaliacao == null}" th:href="@{/morador/solicitacoes/{id}/avaliar(id=${s.id})}"
+         class="btn btn-outline-primary w-100 mt-2"><i class="bi bi-star"></i> Avaliar o serviço</a>
+    </div>
+  </div>
+  <nav th:replace="~{fragments :: bottomnav('inicio')}"></nav>
+</div>
+</body>
+</html>

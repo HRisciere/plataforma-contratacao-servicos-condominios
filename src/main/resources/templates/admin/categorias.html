@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Categorias')}"></head>
+<body class="desk">
+<div th:replace="~{fragments :: demoBar}"></div>
+<header th:replace="~{fragments :: topbar}"></header>
+<div class="layout">
+  <nav th:replace="~{fragments :: sidebar('categorias')}"></nav>
+  <main class="main" style="max-width: 760px">
+    <h1 class="h4 fw-bold mb-3">Categorias de serviço</h1>
+    <div th:replace="~{fragments :: flash}"></div>
+    <form th:action="@{/admin/categorias}" method="post" class="input-group mb-3">
+      <input class="form-control" name="nome" placeholder="Nova categoria, ex.: Jardinagem" required>
+      <button class="btn btn-primary">Adicionar</button>
+    </form>
+    <div class="panel">
+      <table class="table">
+        <thead><tr><th>Categoria</th><th>Situação</th><th class="text-end"></th></tr></thead>
+        <tbody>
+        <tr th:each="c : ${categorias}">
+          <td th:text="${c.nome}">Elétrica</td>
+          <td><span class="badge" th:classappend="${c.ativa} ? 'text-bg-success' : 'text-bg-secondary'" th:text="${c.ativa} ? 'Ativa' : 'Inativa'"></span></td>
+          <td class="text-end">
+            <form th:action="@{/admin/categorias/{id}/alternar(id=${c.id})}" method="post">
+              <button class="btn btn-outline-secondary btn-sm" th:text="${c.ativa} ? 'Desativar' : 'Ativar'">Desativar</button></form>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+</body>
+</html>

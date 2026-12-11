@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Nova solicitação')}"></head>
+<body>
+<div class="mobile-shell">
+  <div th:replace="~{fragments :: demoBar}"></div>
+  <div th:replace="~{fragments :: mobileTop}"></div>
+  <div class="phone-content">
+    <h1 class="page-title mb-3">Nova solicitação</h1>
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <form th:action="@{/morador/nova}" method="get" class="mb-3" id="formCategoria">
+      <label class="form-label" for="categoria">Categoria</label>
+      <select class="form-select" id="categoria" name="categoria" onchange="this.form.submit()">
+        <option value="">Escolha a categoria</option>
+        <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nome}"
+                th:selected="${categoria != null and c.id == categoria.id}">Elétrica</option>
+      </select>
+      <noscript><button class="btn btn-outline-primary btn-sm mt-2">Ver prestadores</button></noscript>
+    </form>
+
+    <form th:if="${categoria}" th:action="@{/morador/solicitacoes}" method="post">
+      <input type="hidden" name="categoriaId" th:value="${categoria.id}">
+      <label class="form-label">Escolha o prestador</label>
+      <div th:if="${#lists.isEmpty(prestadores)}" class="alert alert-warning small py-2">
+        Não há prestadores aptos nesta categoria no momento.</div>
+      <label th:each="p, st : ${prestadores}" class="pick">
+        <input class="form-check-input" type="radio" name="prestadorId" th:value="${p.id}"
+               th:checked="${prestadorId != null ? prestadorId == p.id : st.first}">
+        <div>
+          <div class="pname"><span th:text="${p.nomeExibicao}">Eletro Fácil</span>
+            <span th:if="${p.novo}" class="badge rounded-pill text-bg-primary ms-1" style="font-size:11px">Novo</span></div>
+          <div class="prate"><i class="bi bi-star-fill star"></i> <strong th:text="${p.mediaFormatada}">4,8</strong>
+            · <span th:text="${p.totalAvaliacoes} + (${p.totalAvaliacoes == 1} ? ' avaliação' : ' avaliações')">23 avaliações</span>
+            · <span th:text="${p.usuario.nome}">Roberto Nunes</span></div>
+        </div>
+      </label>
+      <div class="small text-secondary mb-3"><i class="bi bi-funnel"></i> São exibidos apenas prestadores aptos
+        (média ≥ 4,0 ou novos, com menos de 3 avaliações).</div>
+
+      <label class="form-label" for="descricao">Descrição do problema</label>
+      <textarea class="form-control mb-3" id="descricao" name="descricao" rows="3" maxlength="500" required
+                th:text="${descricao}" placeholder="Ex.: tomada da cozinha sem energia"></textarea>
+
+      <div class="row g-2 mb-3">
+        <div class="col-6">
+          <label class="form-label" for="data">Data desejada</label>
+          <input type="date" class="form-control" id="data" name="dataDesejada" required
+                 th:value="${dataDesejada}" th:min="${hoje}">
+        </div>
+        <div class="col-6">
+          <label class="form-label">Período</label>
+          <div class="seg">
+            <label th:each="p : ${periodos}"><input type="radio" name="periodo" th:value="${p}"
+                   th:checked="${p == periodo}"><span th:text="${p.rotulo}">Manhã</span></label>
+          </div>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold" th:disabled="${#lists.isEmpty(prestadores)}">
+        <i class="bi bi-send"></i> Enviar para aprovação do síndico</button>
+    </form>
+  </div>
+  <nav th:replace="~{fragments :: bottomnav('nova')}"></nav>
+</div>
+</body>
+</html>

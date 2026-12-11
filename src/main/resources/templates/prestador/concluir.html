@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Concluir serviço')}"></head>
+<body>
+<div class="mobile-shell">
+  <div th:replace="~{fragments :: demoBar}"></div>
+  <div th:replace="~{fragments :: mobileTop}"></div>
+  <div class="phone-content">
+    <a th:href="@{/prestador}" class="backlink"><i class="bi bi-arrow-left"></i> Voltar</a>
+    <h1 class="page-title mt-1 mb-3" th:text="'Concluir serviço #' + ${s.id}">Concluir serviço #1022</h1>
+    <div th:replace="~{fragments :: flash}"></div>
+    <div class="req-card">
+      <div class="row g-2 small">
+        <div class="col-6"><div class="text-secondary">Unidade</div><div th:text="${s.unidade.descricao}">Bloco B, apto 204</div></div>
+        <div class="col-6"><div class="text-secondary">Morador</div><div th:text="${s.morador.nome}">Carlos Mendes</div></div>
+        <div class="col-12"><div class="text-secondary">Problema relatado</div><div th:text="${s.descricao}"></div></div>
+        <div class="col-6" th:if="${autorizacao}"><div class="text-secondary">Período autorizado</div>
+          <div th:text="${#temporals.format(autorizacao.dataInicio, 'dd/MM')} + ', ' + ${autorizacao.horaInicio} + '–' + ${autorizacao.horaFim}"></div></div>
+        <div class="col-6" th:if="${!#lists.isEmpty(registros)}"><div class="text-secondary">Entrada na portaria</div>
+          <div><span th:text="${#temporals.format(registros[0].dataHora, 'HH:mm')}"></span> · <span class="code" th:text="${autorizacao.codigo}"></span></div></div>
+      </div>
+    </div>
+    <form th:action="@{/prestador/solicitacoes/{id}/concluir(id=${s.id})}" method="post" enctype="multipart/form-data">
+      <label class="form-label" for="exec">Serviço executado</label>
+      <textarea class="form-control mb-3" id="exec" name="descricaoExecucao" rows="3" maxlength="500" required
+                placeholder="Descreva o que foi feito"></textarea>
+      <div class="row g-2 mb-3">
+        <div class="col-6">
+          <label class="form-label" for="valor">Valor cobrado</label>
+          <div class="input-group"><span class="input-group-text">R$</span>
+            <input type="number" step="0.01" min="0.01" class="form-control" id="valor" name="valor" required></div>
+        </div>
+        <div class="col-6">
+          <label class="form-label" for="garantia">Garantia</label>
+          <select class="form-select" id="garantia" name="garantiaDias">
+            <option th:each="g : ${garantias}" th:value="${g}" th:text="${g == 0} ? 'Sem garantia' : ${g} + ' dias'"
+                    th:selected="${g == 90}">90 dias</option>
+          </select>
+        </div>
+      </div>
+      <label class="form-label" for="foto">Foto do serviço <span class="text-secondary fw-normal">(opcional)</span></label>
+      <input type="file" class="form-control mb-3" id="foto" name="foto" accept="image/jpeg,image/png,image/webp">
+      <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold"><i class="bi bi-check2-circle"></i> Registrar conclusão</button>
+      <div class="text-center small text-secondary mt-2"><i class="bi bi-bell"></i> O morador será notificado para confirmar a conclusão.</div>
+    </form>
+  </div>
+  <nav th:replace="~{fragments :: bottomnav('inicio')}"></nav>
+</div>
+</body>
+</html>

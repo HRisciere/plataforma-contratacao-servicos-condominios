@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Escolher outro prestador')}"></head>
+<body>
+<div class="mobile-shell">
+  <div th:replace="~{fragments :: demoBar}"></div>
+  <div th:replace="~{fragments :: mobileTop}"></div>
+  <div class="phone-content">
+    <a th:href="@{/morador}" class="backlink"><i class="bi bi-arrow-left"></i> Voltar</a>
+    <h1 class="page-title mt-1 mb-2" th:text="'Solicitação #' + ${s.id}">Solicitação #1016</h1>
+    <div class="req-card">
+      <div class="req-cat" th:text="${s.categoria.nome}">Hidráulica</div>
+      <div class="meta" th:text="'“' + ${s.descricao} + '”'"></div>
+      <div class="meta text-danger mt-1" th:text="${s.justificativaRecusa}">Recusada pelo prestador.</div>
+    </div>
+    <form th:action="@{/morador/solicitacoes/{id}/outro-prestador(id=${s.id})}" method="post">
+      <label class="form-label">Escolha outro prestador</label>
+      <div th:if="${#lists.isEmpty(prestadores)}" class="alert alert-warning small py-2">
+        Não há outro prestador apto nesta categoria no momento.</div>
+      <label th:each="p, st : ${prestadores}" class="pick">
+        <input class="form-check-input" type="radio" name="prestadorId" th:value="${p.id}" th:checked="${st.first}">
+        <div>
+          <div class="pname"><span th:text="${p.nomeExibicao}">Prestador</span>
+            <span th:if="${p.novo}" class="badge rounded-pill text-bg-primary ms-1" style="font-size:11px">Novo</span></div>
+          <div class="prate"><i class="bi bi-star-fill star"></i> <strong th:text="${p.mediaFormatada}">4,6</strong>
+            · <span th:text="${p.totalAvaliacoes} + ' avaliações'">15 avaliações</span></div>
+        </div>
+      </label>
+      <p class="small text-secondary">A solicitação volta para a análise do síndico com o novo prestador (RN09).</p>
+      <button type="submit" class="btn btn-primary w-100" th:disabled="${#lists.isEmpty(prestadores)}">Enviar para nova análise</button>
+    </form>
+  </div>
+  <nav th:replace="~{fragments :: bottomnav('inicio')}"></nav>
+</div>
+</body>
+</html>

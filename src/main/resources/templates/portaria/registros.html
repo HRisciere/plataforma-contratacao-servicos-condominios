@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Registros de acesso')}"></head>
+<body class="desk">
+<div th:replace="~{fragments :: demoBar}"></div>
+<header th:replace="~{fragments :: topbar}"></header>
+<div class="layout">
+  <nav th:replace="~{fragments :: sidebar('registros')}"></nav>
+  <main class="main">
+    <h1 class="h4 fw-bold mb-3">Registros de acesso <span class="text-secondary fw-normal">· últimos 7 dias</span></h1>
+    <div class="panel">
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th>Data e hora</th><th>Tipo</th><th>Código</th><th>Prestador</th><th>Unidade</th><th>Porteiro</th><th>Observação</th></tr></thead>
+          <tbody>
+          <tr th:if="${#lists.isEmpty(registros)}"><td colspan="7" class="text-secondary">Nenhum registro.</td></tr>
+          <tr th:each="r : ${registros}">
+            <td th:text="${#temporals.format(r.dataHora, 'dd/MM/yyyy HH:mm')}"></td>
+            <td><span class="badge" th:classappend="${r.tipo.name() == 'NEGADO'} ? 'text-bg-danger' : (${r.tipo.name() == 'ENTRADA'} ? 'text-bg-success' : 'text-bg-secondary')" th:text="${r.tipo.rotulo}"></span></td>
+            <td class="code" th:text="${r.autorizacao.codigo}"></td>
+            <td th:text="${r.autorizacao.solicitacao.prestador.nomeExibicao}"></td>
+            <td th:text="${r.autorizacao.solicitacao.unidade.rotulo}"></td>
+            <td th:text="${r.porteiro.nome}"></td>
+            <td class="small text-secondary" th:text="${r.observacao}"></td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

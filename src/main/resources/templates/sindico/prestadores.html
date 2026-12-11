@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Prestadores')}"></head>
+<body class="desk">
+<div th:replace="~{fragments :: demoBar}"></div>
+<header th:replace="~{fragments :: topbar}"></header>
+<div class="layout">
+  <nav th:replace="~{fragments :: sidebar('prestadores')}"></nav>
+  <main class="main">
+    <h1 class="h4 fw-bold mb-3">Prestadores</h1>
+    <div th:replace="~{fragments :: flash}"></div>
+    <p class="text-secondary small">Só podem ser contratados prestadores aprovados, não bloqueados e com média igual ou superior a 4,0;
+      prestadores com menos de 3 avaliações são considerados aptos (RN02 a RN04).</p>
+    <div class="panel">
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th>Prestador</th><th>Categorias</th><th>Avaliação</th><th>Situação</th><th>Bloqueio</th></tr></thead>
+          <tbody>
+          <tr th:each="p : ${prestadores}">
+            <td><div class="fw-semibold" th:text="${p.nomeExibicao}">Eletro Fácil</div>
+              <div class="small text-secondary" th:text="${p.usuario.nome}">Roberto Nunes</div></td>
+            <td th:text="${p.nomesCategorias}">Elétrica</td>
+            <td class="text-nowrap"><i class="bi bi-star-fill star"></i> <span th:text="${p.mediaFormatada}">4,8</span>
+              <span class="small text-secondary" th:text="'(' + ${p.totalAvaliacoes} + ')'">(23)</span>
+              <span th:if="${p.novo}" class="badge rounded-pill text-bg-primary">Novo</span></td>
+            <td>
+              <span th:if="${p.usuario.situacao.name() != 'ATIVO'}" class="badge text-bg-warning" th:text="${p.usuario.situacao.rotulo}"></span>
+              <span th:if="${p.usuario.situacao.name() == 'ATIVO' and p.bloqueado}" class="badge text-bg-danger">Bloqueado</span>
+              <span th:if="${p.usuario.situacao.name() == 'ATIVO' and !p.bloqueado and p.estaApto()}" class="badge text-bg-success">Apto</span>
+              <span th:if="${p.usuario.situacao.name() == 'ATIVO' and !p.bloqueado and !p.estaApto()}" class="badge text-bg-secondary"
+                    title="Média inferior a 4,0">Não apto (média)</span>
+            </td>
+            <td style="min-width: 300px">
+              <form th:if="${!p.bloqueado}" th:action="@{/sindico/prestadores/{id}/bloquear(id=${p.id})}" method="post" class="input-group input-group-sm">
+                <input class="form-control" name="motivo" placeholder="Motivo do bloqueio" required>
+                <button class="btn btn-outline-danger">Bloquear</button>
+              </form>
+              <div th:if="${p.bloqueado}" class="d-flex gap-2 align-items-center">
+                <span class="small text-danger" th:text="${p.motivoBloqueio}"></span>
+                <form th:action="@{/sindico/prestadores/{id}/desbloquear(id=${p.id})}" method="post">
+                  <button class="btn btn-outline-secondary btn-sm">Desbloquear</button></form>
+              </div>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

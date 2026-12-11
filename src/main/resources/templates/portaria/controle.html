@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Controle de acesso')}"></head>
+<body class="desk">
+<div th:replace="~{fragments :: demoBar}"></div>
+<header th:replace="~{fragments :: topbar}"></header>
+<div class="layout">
+  <nav th:replace="~{fragments :: sidebar('controle')}"></nav>
+  <main class="main">
+    <h1 class="h4 fw-bold mb-3">Controle de acesso de prestadores <span class="text-secondary fw-normal" th:text="'· ' + ${hojeExtenso}">· Segunda-feira, 19/10/2026</span></h1>
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <!-- Conferência: a autorização é válida; o porteiro confere o documento e confirma a entrada. -->
+    <th:block th:each="v : ${vigentes}" th:if="${conferir != null and v.autorizacao.id == conferir}" th:with="a=${v.autorizacao}">
+      <div class="panel border-success mb-3">
+        <div class="panel-h text-success"><i class="bi bi-person-check"></i> Confira o documento do prestador</div>
+        <div class="panel-b d-flex flex-wrap gap-4 align-items-center">
+          <div><div class="small text-secondary">Código</div><div class="code fs-5" th:text="${a.codigo}">PF-7K3Q</div></div>
+          <div><div class="small text-secondary">Prestador</div><div class="fw-semibold" th:text="${a.solicitacao.prestador.nomeExibicao}">Hidro Reparos</div>
+            <div class="small" th:text="${a.solicitacao.prestador.usuario.nome}">Fernanda Costa</div></div>
+          <div><div class="small text-secondary">Documento</div><div th:text="${a.solicitacao.prestador.documentoMascarado}">***.218.637-**</div></div>
+          <div><div class="small text-secondary">Unidade</div><div th:text="${a.solicitacao.unidade.descricao}">Bloco B, apto 204</div></div>
+          <div><div class="small text-secondary">Período</div><div th:text="${a.horaInicio} + ' às ' + ${a.horaFim}">08:00 às 12:00</div></div>
+          <form th:action="@{/portaria/autorizacoes/{id}/entrada(id=${a.id})}" method="post" class="ms-auto">
+            <button class="btn btn-success"><i class="bi bi-box-arrow-in-right"></i> Confirmar entrada</button>
+          </form>
+        </div>
+      </div>
+    </th:block>
+
+    <div class="panel mb-3">
+      <div class="panel-b d-flex flex-wrap gap-3 align-items-end">
+        <form th:action="@{/portaria/validar}" method="post" class="d-flex gap-2 align-items-end">
+          <div>
+            <label class="form-label" for="codigo">Código da autorização</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-upc-scan"></i></span>
+              <input class="form-control code" id="codigo" name="codigo" placeholder="PF-XXXX" maxlength="7" required autofocus
+                     style="text-transform: uppercase; width: 170px">
+              <button class="btn btn-primary"><i class="bi bi-search"></i> Validar</button>
+            </div>
+          </div>
+        </form>
+        <div class="small text-secondary" style="max-width: 460px"><i class="bi bi-person-vcard"></i>
+          Digite o código informado pelo prestador e confira o documento com foto antes de registrar a entrada.
+          Fora do período autorizado, a entrada é negada e a tentativa fica registrada (RN07).</div>
+      </div>
+    </div>
+
+    <div class="panel mb-3">
+      <div class="panel-h"><i class="bi bi-door-open"></i> Autorizações vigentes hoje</div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th>Código</th><th>Prestador</th><th>Documento</th><th>Unidade</th><th>Período</th><th>Situação</th><th class="text-end">Ação</th></tr></thead>
+          <tbody>
+          <tr th:if="${#lists.isEmpty(vigentes)}"><td colspan="7" class="text-secondary">Nenhuma autorização vigente hoje.</td></tr>
+          <tr th:each="v : ${vigentes}" th:with="a=${v.autorizacao}">
+            <td class="code" th:text="${a.codigo}">PF-2M8D</td>
+            <td><span class="fw-semibold" th:text="${a.solicitacao.prestador.nomeExibicao}">Pinta Bem</span>
+              <span class="text-secondary" th:text="'(' + ${a.solicitacao.prestador.usuario.nome} + ')'"></span></td>
+            <td th:text="${a.solicitacao.prestador.documentoMascarado}"></td>
+            <td th:text="${a.solicitacao.unidade.rotulo}">A-503</td>
+            <td th:text="${#temporals.format(a.dataInicio, 'dd/MM')} + (${a.dataFim != a.dataInicio} ? ' a ' + ${#temporals.format(a.dataFim, 'dd/MM')} : '') + ', ' + ${a.horaInicio} + '–' + ${a.horaFim}"></td>
+            <td>
+              <span th:if="${v.dentro}" class="badge bg-success-subtle text-success-emphasis border border-success-subtle"
+                    th:text="'Entrada ' + ${#temporals.format(v.ultimoRegistro.dataHora, 'HH:mm')}">Entrada 08:12</span>
+              <span th:if="${v.saiu}" class="badge text-bg-light border" th:text="'Saída ' + ${#temporals.format(v.ultimoRegistro.dataHora, 'HH:mm')}"></span>
+              <span th:if="${!v.dentro and !v.saiu}" class="badge text-bg-light border">Aguardando chegada</span>
+            </td>
+            <td class="text-end">
+              <form th:if="${v.dentro}" th:action="@{/portaria/autorizacoes/{id}/saida(id=${a.id})}" method="post">
+                <button class="btn btn-outline-primary btn-sm"><i class="bi bi-box-arrow-right"></i> Registrar saída</button></form>
+              <span th:unless="${v.dentro}" class="small text-secondary">Validar código</span>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-lg-7">
+        <div class="panel">
+          <div class="panel-h"><i class="bi bi-clock-history"></i> Últimos registros</div>
+          <div class="panel-b">
+            <div th:if="${#lists.isEmpty(ultimos)}" class="text-secondary small">Nenhum registro.</div>
+            <div th:each="r : ${ultimos}" class="d-flex gap-2 align-items-center py-1">
+              <span class="text-secondary small" th:text="${#temporals.format(r.dataHora, 'dd/MM HH:mm')}">09:02</span>
+              <span class="badge" th:classappend="${r.tipo.name() == 'NEGADO'} ? 'text-bg-danger' : (${r.tipo.name() == 'ENTRADA'} ? 'text-bg-success' : 'text-bg-secondary')"
+                    th:text="${#strings.toUpperCase(r.tipo.rotulo)}">NEGADO</span>
+              <span class="code" th:text="${r.autorizacao.codigo}">PF-9X4T</span>
+              <span class="small" th:text="${r.autorizacao.solicitacao.prestador.nomeExibicao} + ' · ' + ${r.autorizacao.solicitacao.unidade.rotulo}"></span>
+              <span class="small text-secondary" th:if="${r.observacao}" th:text="'· ' + ${r.observacao}"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="panel">
+          <div class="panel-h"><i class="bi bi-journal-text"></i> Horários permitidos (regimento)</div>
+          <div class="panel-b">
+            <ul class="mb-0">
+              <li th:each="h : ${horarios}" th:text="${h.nomeDia} + ': ' + ${h.horaInicio} + ' às ' + ${h.horaFim}">Segunda-feira: 08:00 às 17:00</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

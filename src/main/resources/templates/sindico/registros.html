@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Registros de acesso')}"></head>
+<body class="desk">
+<div th:replace="~{fragments :: demoBar}"></div>
+<header th:replace="~{fragments :: topbar}"></header>
+<div class="layout">
+  <nav th:replace="~{fragments :: sidebar('registros')}"></nav>
+  <main class="main">
+    <div class="d-flex flex-wrap align-items-end gap-2 mb-3">
+      <h1 class="h4 fw-bold mb-0 me-auto">Registros de acesso</h1>
+      <form th:action="@{/sindico/registros}" method="get" class="d-flex gap-2 align-items-end">
+        <div><label class="form-label small mb-0">De</label><input type="date" class="form-control form-control-sm" name="de" th:value="${de}"></div>
+        <div><label class="form-label small mb-0">Até</label><input type="date" class="form-control form-control-sm" name="ate" th:value="${ate}"></div>
+        <button class="btn btn-primary btn-sm">Filtrar</button>
+      </form>
+    </div>
+    <p class="text-secondary small">Entradas, saídas e tentativas negadas são registradas com data, hora e porteiro, e não podem ser alteradas (RN08).</p>
+    <div class="panel">
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th>Data e hora</th><th>Tipo</th><th>Código</th><th>Prestador</th><th>Unidade</th><th>Porteiro</th><th>Observação</th></tr></thead>
+          <tbody>
+          <tr th:if="${#lists.isEmpty(registros)}"><td colspan="7" class="text-secondary">Nenhum registro no período.</td></tr>
+          <tr th:each="r : ${registros}">
+            <td th:text="${#temporals.format(r.dataHora, 'dd/MM/yyyy HH:mm')}"></td>
+            <td><span class="badge" th:classappend="${r.tipo.name() == 'NEGADO'} ? 'text-bg-danger' : (${r.tipo.name() == 'ENTRADA'} ? 'text-bg-success' : 'text-bg-secondary')" th:text="${r.tipo.rotulo}"></span></td>
+            <td class="code" th:text="${r.autorizacao.codigo}"></td>
+            <td th:text="${r.autorizacao.solicitacao.prestador.nomeExibicao}"></td>
+            <td th:text="${r.autorizacao.solicitacao.unidade.rotulo}"></td>
+            <td th:text="${r.porteiro.nome}"></td>
+            <td class="small text-secondary" th:text="${r.observacao}"></td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

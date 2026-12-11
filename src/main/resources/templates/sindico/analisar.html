@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Analisar solicitação')}"></head>
+<body class="desk" th:with="s=${item.solicitacao}, a=${item.autorizacao}">
+<div th:replace="~{fragments :: demoBar}"></div>
+<header th:replace="~{fragments :: topbar}"></header>
+<div class="layout">
+  <nav th:replace="~{fragments :: sidebar('solicitacoes')}"></nav>
+  <main class="main" style="max-width: 1100px">
+    <a th:href="@{/sindico}" class="backlink"><i class="bi bi-arrow-left"></i> Voltar ao painel</a>
+    <div class="d-flex align-items-center gap-2 mt-1 mb-3">
+      <h1 class="h4 fw-bold mb-0" th:text="'Solicitação #' + ${s.id}">Solicitação #1024</h1>
+      <span th:replace="~{fragments :: status(${s.status})}"></span>
+    </div>
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="row g-3">
+      <div class="col-lg-7">
+        <div class="panel mb-3">
+          <div class="panel-b">
+            <div class="row g-3">
+              <div class="col-sm-6"><div class="small text-secondary">Solicitante</div>
+                <div class="fw-semibold" th:text="${s.morador.nome}">Ana Souza</div><div th:text="${s.unidade.descricao}">Bloco A, apto 101</div></div>
+              <div class="col-sm-6"><div class="small text-secondary">Categoria</div>
+                <div class="fw-semibold" th:text="${s.categoria.nome}">Elétrica</div>
+                <div th:text="'Data desejada: ' + ${#temporals.format(s.dataDesejada, 'dd/MM/yyyy')} + ', ' + ${#strings.toLowerCase(s.periodo.rotulo)}">Data desejada</div></div>
+              <div class="col-sm-6"><div class="small text-secondary">Descrição</div><div th:text="'“' + ${s.descricao} + '”'"></div></div>
+              <div class="col-sm-6"><div class="small text-secondary">Prestador escolhido</div>
+                <div class="fw-semibold"><span th:text="${s.prestador.nomeExibicao}">Eletro Fácil</span>
+                  <i class="bi bi-star-fill star ms-1"></i> <span th:text="${s.prestador.mediaFormatada}">4,8</span>
+                  (<span th:text="${s.prestador.totalAvaliacoes}">23</span>)</div>
+                <div class="small text-secondary" th:text="${s.prestador.usuario.nome}"></div></div>
+            </div>
+            <div th:if="${s.justificativaRecusa}" class="alert alert-secondary small py-2 mt-3 mb-0" th:text="${s.justificativaRecusa}"></div>
+          </div>
+        </div>
+
+        <div class="panel mb-3" th:if="${s.status.name() == 'PENDENTE'}">
+          <div class="panel-h"><i class="bi bi-calendar-check"></i> Período de acesso do prestador</div>
+          <div class="panel-b">
+            <form th:action="@{/sindico/solicitacoes/{id}/aprovar(id=${s.id})}" method="post">
+              <div class="row g-2">
+                <div class="col-sm-3"><label class="form-label">Data inicial</label>
+                  <input type="date" class="form-control" name="dataInicio" th:value="${s.dataDesejada}" required></div>
+                <div class="col-sm-3"><label class="form-label">Data final</label>
+                  <input type="date" class="form-control" name="dataFim" th:value="${s.dataDesejada}" required></div>
+                <div class="col-sm-3"><label class="form-label">Das</label>
+                  <input type="time" class="form-control" name="horaInicio" th:value="${sugInicio}" required></div>
+                <div class="col-sm-3"><label class="form-label">Às</label>
+                  <input type="time" class="form-control" name="horaFim" th:value="${sugFim}" required></div>
+              </div>
+              <div class="small mt-2" th:classappend="${sugDentroRegimento} ? 'text-success' : 'text-warning-emphasis'">
+                <i class="bi" th:classappend="${sugDentroRegimento} ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill'"></i>
+                <span th:text="${sugDentroRegimento} ? 'O período sugerido está dentro dos horários do regimento' : 'O período sugerido está fora dos horários do regimento'"></span>
+                (<span th:text="${regimento}">seg. 08:00 às 17:00</span>).</div>
+              <div class="small text-secondary mt-1"><i class="bi bi-info-circle"></i> Ao aprovar, será gerado um código de autorização e o prestador será notificado.</div>
+              <button type="submit" class="btn btn-primary mt-3"><i class="bi bi-check-lg"></i> Aprovar e gerar autorização</button>
+            </form>
+            <hr>
+            <form th:action="@{/sindico/solicitacoes/{id}/recusar(id=${s.id})}" method="post">
+              <label class="form-label">Recusar a solicitação</label>
+              <div class="input-group">
+                <input class="form-control" name="justificativa" placeholder="Justificativa (obrigatória)" required>
+                <button class="btn btn-outline-danger" type="submit"><i class="bi bi-x-lg"></i> Recusar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="panel" th:if="${a}">
+          <div class="panel-h"><i class="bi bi-door-open"></i> Autorização de entrada</div>
+          <div class="panel-b">
+            <div><span class="code fs-5" th:text="${a.codigo}">PF-7K3Q</span>
+              <span class="badge text-bg-light border ms-2" th:text="${a.situacao.rotulo}">Ativa</span></div>
+            <div class="mt-1" th:text="${#temporals.format(a.dataInicio, 'dd/MM/yyyy')} + (${a.dataFim != a.dataInicio} ? ' a ' + ${#temporals.format(a.dataFim, 'dd/MM/yyyy')} : '') + ', das ' + ${a.horaInicio} + ' às ' + ${a.horaFim}"></div>
+            <div class="mt-2" th:each="r : ${registros}">
+              <span class="badge" th:classappend="${r.tipo.name() == 'NEGADO'} ? 'text-bg-danger' : (${r.tipo.name() == 'ENTRADA'} ? 'text-bg-success' : 'text-bg-secondary')" th:text="${r.tipo.rotulo}"></span>
+              <span th:text="${#temporals.format(r.dataHora, 'dd/MM/yyyy HH:mm')} + ' · ' + ${r.porteiro.nome}"></span>
+              <span class="small text-secondary" th:if="${r.observacao}" th:text="'· ' + ${r.observacao}"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="panel mb-3" th:if="${s.status.name() == 'CONCLUIDA' or s.status.name() == 'FINALIZADA'}">
+          <div class="panel-h"><i class="bi bi-clipboard-check"></i> Conclusão</div>
+          <div class="panel-b small">
+            <div th:text="${s.descricaoExecucao}"></div>
+            <div th:text="'Valor: R$ ' + ${#numbers.formatDecimal(s.valorCobrado, 1, 'POINT', 2, 'COMMA')} + ' · Garantia: ' + (${s.garantiaDias != null and s.garantiaDias > 0} ? ${s.garantiaDias} + ' dias' : 'sem garantia')"></div>
+            <div th:if="${item.pagamento}" th:text="'Pago via ' + ${item.pagamento.forma.rotulo} + ' em ' + ${#temporals.format(item.pagamento.registradoEm, 'dd/MM/yyyy')}"></div>
+            <div th:if="${item.avaliacao}">Avaliação: <span th:replace="~{fragments :: estrelas(${item.avaliacao.nota})}"></span>
+              <span th:if="${item.avaliacao.comentario}" th:text="'“' + ${item.avaliacao.comentario} + '”'"></span></div>
+            <a th:if="${s.fotoComprovante}" th:href="@{/arquivos/{n}(n=${s.fotoComprovante})}" target="_blank">Ver foto do serviço</a>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><i class="bi bi-list-check"></i> Histórico da solicitação</div>
+          <div class="panel-b">
+            <ul class="timeline">
+              <li th:each="h : ${historico}">
+                <strong th:text="${h.statusNovo.rotulo}">Pendente</strong>
+                <div class="text-secondary" th:text="${#temporals.format(h.dataHora, 'dd/MM/yyyy HH:mm')} + ' · ' + ${h.usuario.nome} + ' (' + ${h.usuario.perfil.rotulo} + ')'"></div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

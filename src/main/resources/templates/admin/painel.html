@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Condomínio e unidades')}"></head>
+<body class="desk">
+<div th:replace="~{fragments :: demoBar}"></div>
+<header th:replace="~{fragments :: topbar}"></header>
+<div class="layout">
+  <nav th:replace="~{fragments :: sidebar('condominio')}"></nav>
+  <main class="main" style="max-width: 980px">
+    <h1 class="h4 fw-bold mb-3">Condomínio e unidades</h1>
+    <div th:replace="~{fragments :: flash}"></div>
+    <div class="row g-3">
+      <div class="col-lg-6">
+        <form th:action="@{/admin/condominio}" method="post" class="panel">
+          <div class="panel-h"><i class="bi bi-buildings"></i> Dados do condomínio</div>
+          <div class="panel-b">
+            <label class="form-label" for="nome">Nome</label>
+            <input class="form-control mb-2" id="nome" name="nome" th:value="${c.nome}" required>
+            <label class="form-label" for="endereco">Endereço</label>
+            <input class="form-control mb-2" id="endereco" name="endereco" th:value="${c.endereco}">
+            <label class="form-label" for="cnpj">CNPJ</label>
+            <input class="form-control mb-2" id="cnpj" name="cnpj" th:value="${c.cnpj}" placeholder="Somente números">
+            <div class="small text-secondary mb-2">Síndico: <span th:text="${c.sindico != null ? c.sindico.nome : 'não definido'}"></span></div>
+            <button class="btn btn-primary">Salvar</button>
+          </div>
+        </form>
+      </div>
+      <div class="col-lg-6">
+        <div class="panel mb-3">
+          <div class="panel-h"><i class="bi bi-grid-3x3"></i> Blocos e unidades</div>
+          <div class="panel-b">
+            <div th:if="${porBloco.isEmpty()}" class="text-secondary small">Nenhum bloco cadastrado.</div>
+            <div th:each="e : ${porBloco}" class="d-flex justify-content-between border-bottom py-1">
+              <span th:text="'Bloco ' + ${e.key}">Bloco A</span><span th:text="${e.value} + ' unidades'">32 unidades</span></div>
+            <div class="fw-semibold mt-2" th:text="'Total: ' + ${totalUnidades} + ' unidades'">Total: 64 unidades</div>
+          </div>
+        </div>
+        <form th:action="@{/admin/blocos}" method="post" class="panel">
+          <div class="panel-h"><i class="bi bi-plus-square"></i> Novo bloco</div>
+          <div class="panel-b">
+            <div class="row g-2">
+              <div class="col-4"><label class="form-label">Nome</label><input class="form-control" name="nome" placeholder="C" required></div>
+              <div class="col-4"><label class="form-label">Andares</label><input type="number" min="1" max="60" class="form-control" name="andares" value="8" required></div>
+              <div class="col-4"><label class="form-label">Aptos/andar</label><input type="number" min="1" max="20" class="form-control" name="aptosPorAndar" value="4" required></div>
+            </div>
+            <div class="small text-secondary mt-2">As unidades são numeradas por andar: 101, 102, ... 804.</div>
+            <button class="btn btn-primary mt-2">Criar bloco</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Painel do síndico')}"></head>
+<body class="desk">
+<div th:replace="~{fragments :: demoBar}"></div>
+<header th:replace="~{fragments :: topbar}"></header>
+<div class="layout">
+  <nav th:replace="~{fragments :: sidebar('painel')}"></nav>
+  <main class="main">
+    <h1 class="h4 fw-bold mb-0">Painel do síndico</h1>
+    <div class="text-secondary mb-3" th:text="${hojeExtenso}">Segunda-feira, 19/10/2026</div>
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-6 col-xl-3"><div class="kpi"><div class="ico bg-warning-subtle text-warning-emphasis"><i class="bi bi-hourglass-split"></i></div>
+        <div><div class="val" th:text="${ind.pendentes}">2</div><div class="lbl">Solicitações pendentes</div></div></div></div>
+      <div class="col-6 col-xl-3"><div class="kpi"><div class="ico bg-primary-subtle text-primary"><i class="bi bi-door-open"></i></div>
+        <div><div class="val" th:text="${ind.autorizacoesHoje}">2</div><div class="lbl">Autorizações de hoje</div></div></div></div>
+      <div class="col-6 col-xl-3"><div class="kpi"><div class="ico bg-success-subtle text-success"><i class="bi bi-person-check"></i></div>
+        <div><div class="val" th:text="${ind.prestadoresAptos}">6</div><div class="lbl">Prestadores aptos</div></div></div></div>
+      <div class="col-6 col-xl-3"><div class="kpi"><div class="ico bg-secondary-subtle text-secondary"><i class="bi bi-check2-all"></i></div>
+        <div><div class="val" th:text="${ind.finalizadosNoMes}">9</div><div class="lbl">Serviços finalizados no mês</div></div></div></div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-xl-8">
+        <div class="panel mb-3">
+          <div class="panel-h"><i class="bi bi-inbox"></i> Solicitações aguardando análise</div>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Nº</th><th>Morador</th><th>Unidade</th><th>Categoria</th><th>Prestador</th><th>Data</th><th></th></tr></thead>
+              <tbody>
+              <tr th:if="${#lists.isEmpty(pendentes)}"><td colspan="7" class="text-secondary">Nenhuma solicitação pendente.</td></tr>
+              <tr th:each="s : ${pendentes}">
+                <td class="fw-semibold" th:text="'#' + ${s.id}">#1024</td>
+                <td th:text="${s.morador.nome}">Ana Souza</td>
+                <td th:text="${s.unidade.rotulo}">A-101</td>
+                <td th:text="${s.categoria.nome}">Elétrica</td>
+                <td th:text="${s.prestador.nomeExibicao}">Eletro Fácil</td>
+                <td th:text="${#temporals.format(s.dataDesejada, 'dd/MM')} + ' ' + ${#strings.toLowerCase(s.periodo.rotulo)}">20/10 manhã</td>
+                <td class="text-end"><a th:href="@{/sindico/solicitacoes/{id}(id=${s.id})}" class="btn btn-primary btn-sm">Analisar</a></td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><i class="bi bi-arrow-repeat"></i> Serviços em andamento</div>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Nº</th><th>Morador</th><th>Unidade</th><th>Categoria</th><th>Prestador</th><th>Situação</th></tr></thead>
+              <tbody>
+              <tr th:if="${#lists.isEmpty(andamento)}"><td colspan="6" class="text-secondary">Nenhum serviço em andamento.</td></tr>
+              <tr th:each="it : ${andamento}" th:with="s=${it.solicitacao}">
+                <td><a class="fw-semibold" th:href="@{/sindico/solicitacoes/{id}(id=${s.id})}" th:text="'#' + ${s.id}">#1022</a></td>
+                <td th:text="${s.morador.nome}"></td>
+                <td th:text="${s.unidade.rotulo}"></td>
+                <td th:text="${s.categoria.nome}"></td>
+                <td th:text="${s.prestador.nomeExibicao}"></td>
+                <td><span th:replace="~{fragments :: status(${s.status})}"></span></td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-4">
+        <div class="panel mb-3">
+          <div class="panel-h"><i class="bi bi-door-open"></i> Autorizações de hoje</div>
+          <div class="panel-b">
+            <div th:if="${#lists.isEmpty(vigentes)}" class="text-secondary small">Nenhuma autorização vigente hoje.</div>
+            <div th:each="v : ${vigentes}" th:with="a=${v.autorizacao}" class="d-flex justify-content-between align-items-start border-bottom py-2">
+              <div>
+                <div><span class="code" th:text="${a.codigo}">PF-2M8D</span> · <span th:text="${a.solicitacao.prestador.nomeExibicao}">Pinta Bem</span></div>
+                <div class="small text-secondary" th:text="${a.solicitacao.unidade.rotulo} + ' · ' + ${a.horaInicio} + '–' + ${a.horaFim}
+                    + (${v.ultimoRegistro != null} ? ' · ' + ${#strings.toLowerCase(v.ultimoRegistro.tipo.rotulo)} + ' ' + ${#temporals.format(v.ultimoRegistro.dataHora, 'HH:mm')} : '')">A-503 · 08:00–17:00</div>
+              </div>
+              <span th:replace="~{fragments :: status(${a.solicitacao.status})}"></span>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><i class="bi bi-clock-history"></i> Últimos registros de acesso</div>
+          <div class="panel-b">
+            <div th:if="${#lists.isEmpty(ultimos)}" class="text-secondary small">Nenhum registro.</div>
+            <div th:each="r : ${ultimos}" class="d-flex gap-2 align-items-center py-1 small">
+              <span class="text-secondary" th:text="${#temporals.format(r.dataHora, 'dd/MM HH:mm')}">09:02</span>
+              <span class="badge" th:classappend="${r.tipo.name() == 'NEGADO'} ? 'text-bg-danger' : (${r.tipo.name() == 'ENTRADA'} ? 'text-bg-success' : 'text-bg-secondary')"
+                    th:text="${#strings.toUpperCase(r.tipo.rotulo)}">NEGADO</span>
+              <span class="code" th:text="${r.autorizacao.codigo}">PF-9X4T</span>
+              <span th:text="${r.autorizacao.solicitacao.unidade.rotulo}">B-801</span>
+            </div>
+            <a th:href="@{/sindico/registros}" class="small">Ver todos os registros</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

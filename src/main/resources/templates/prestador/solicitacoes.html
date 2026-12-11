@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Minhas solicitações')}"></head>
+<body>
+<div class="mobile-shell">
+  <div th:replace="~{fragments :: demoBar}"></div>
+  <div th:replace="~{fragments :: mobileTop}"></div>
+  <div class="phone-content">
+    <div class="d-flex align-items-center mb-3">
+      <h1 class="page-title">Minhas solicitações</h1>
+      <span class="ms-auto badge rounded-pill bg-warning-subtle text-dark border border-warning-subtle px-3 py-2">
+        <i class="bi bi-star-fill star"></i> <span th:text="${prestador.mediaFormatada}">4,6</span>
+        (<span th:text="${prestador.totalAvaliacoes}">15</span>)</span>
+    </div>
+    <div th:if="${prestador.bloqueado}" class="alert alert-danger small py-2">
+      <i class="bi bi-slash-circle"></i> Seu cadastro está bloqueado pelo síndico: <span th:text="${prestador.motivoBloqueio}"></span></div>
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="section-label"><i class="bi bi-bell-fill text-warning"></i> Aguardando sua resposta</div>
+    <div th:if="${#lists.isEmpty(aguardando)}" class="text-secondary small mb-3">Nenhuma solicitação aguardando resposta.</div>
+    <div th:each="it : ${aguardando}" th:with="s=${it.solicitacao}, a=${it.autorizacao}" class="req-card">
+      <div class="d-flex justify-content-between"><span class="req-id" th:text="'#' + ${s.id}">#1025</span>
+        <span th:replace="~{fragments :: status(${s.status})}"></span></div>
+      <div class="req-cat" th:text="${s.categoria.nome}">Hidráulica</div>
+      <div class="meta"><i class="bi bi-geo-alt"></i> <span th:text="${s.unidade.descricao}">Bloco A, apto 704</span></div>
+      <div class="meta"><i class="bi bi-chat-left-text"></i> <span th:text="'“' + ${s.descricao} + '”'"></span></div>
+      <div th:if="${a}" class="bg-primary-subtle rounded-2 px-2 py-1 my-2 small"><i class="bi bi-calendar-check"></i>
+        Período autorizado pelo síndico:<br><strong th:text="${#temporals.format(a.dataInicio, 'dd/MM/yyyy')} + (${a.dataFim != a.dataInicio} ? ' a ' + ${#temporals.format(a.dataFim, 'dd/MM/yyyy')} : '') + ', ' + ${a.horaInicio} + '–' + ${a.horaFim}"></strong></div>
+      <div class="d-flex gap-2">
+        <form class="flex-fill" th:action="@{/prestador/solicitacoes/{id}/aceitar(id=${s.id})}" method="post">
+          <button class="btn btn-success w-100"><i class="bi bi-check-lg"></i> Aceitar</button></form>
+        <form class="flex-fill" th:action="@{/prestador/solicitacoes/{id}/recusar(id=${s.id})}" method="post"
+              onsubmit="return confirm('Recusar esta solicitação?');">
+          <button class="btn btn-outline-danger w-100"><i class="bi bi-x-lg"></i> Recusar</button></form>
+      </div>
+    </div>
+
+    <div class="section-label mt-3"><i class="bi bi-calendar3"></i> Agenda</div>
+    <div th:if="${#lists.isEmpty(agenda)}" class="text-secondary small mb-3">Nenhum serviço agendado.</div>
+    <div th:each="it : ${agenda}" th:with="s=${it.solicitacao}, a=${it.autorizacao}" class="req-card">
+      <div class="d-flex justify-content-between"><span class="req-id" th:text="'#' + ${s.id}">#1022</span>
+        <span th:replace="~{fragments :: status(${s.status})}"></span></div>
+      <div class="req-cat" th:if="${a}" th:text="${#temporals.format(a.dataInicio, 'dd/MM')} + (${a.dataFim != a.dataInicio} ? ' a ' + ${#temporals.format(a.dataFim, 'dd/MM')} : '') + ', ' + ${a.horaInicio} + '–' + ${a.horaFim}">19/10, 08:00–12:00</div>
+      <div class="meta"><i class="bi bi-geo-alt"></i> <span th:text="${s.unidade.descricao}"></span> · <span th:text="${s.morador.nome}"></span></div>
+      <div class="meta"><i class="bi bi-chat-left-text"></i> <span th:text="'“' + ${s.descricao} + '”'"></span></div>
+      <div class="meta" th:if="${a}"><i class="bi bi-door-open"></i> Código na portaria: <span class="code" th:text="${a.codigo}">PF-7K3Q</span></div>
+      <a th:if="${s.status.name() == 'EM_EXECUCAO'}" th:href="@{/prestador/solicitacoes/{id}/concluir(id=${s.id})}"
+         class="btn btn-primary w-100 mt-2"><i class="bi bi-clipboard-check"></i> Concluir serviço</a>
+      <div th:if="${s.status.name() == 'ACEITA'}" class="small text-secondary mt-2">Apresente o código e um documento com foto na portaria.</div>
+    </div>
+
+    <div class="section-label mt-3"><i class="bi bi-clock-history"></i> Concluídas recentemente</div>
+    <div th:if="${#lists.isEmpty(concluidas)}" class="text-secondary small">Nenhum serviço concluído.</div>
+    <div th:each="it : ${concluidas}" th:with="s=${it.solicitacao}" class="req-card py-2 d-flex align-items-center gap-2">
+      <span class="small" th:text="'#' + ${s.id} + ' · ' + ${s.unidade.rotulo} + ' · ' + ${#temporals.format(s.concluidaEm, 'dd/MM')}">#1015</span>
+      <span class="ms-auto small" th:if="${it.avaliacao}"><i class="bi bi-star-fill star"></i> <span th:text="${it.avaliacao.nota}">5</span></span>
+      <span th:replace="~{fragments :: status(${s.status})}"></span>
+    </div>
+  </div>
+  <nav th:replace="~{fragments :: bottomnav('inicio')}"></nav>
+</div>
+</body>
+</html>

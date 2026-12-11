@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Solicitar cadastro')}"></head>
+<body>
+<div class="mobile-shell" style="padding-bottom: 24px">
+  <div th:replace="~{fragments :: demoBar}"></div>
+  <div class="appbar">
+    <span class="brand-icon"><i class="bi bi-buildings"></i></span>
+    <div><div class="brand-title" th:text="${nomeCondominio}">Residencial Parque das Flores</div>
+      <div class="brand-sub">Contratação de serviços</div></div>
+  </div>
+  <div class="phone-content">
+    <a th:href="@{/login}" class="backlink"><i class="bi bi-arrow-left"></i> Voltar ao login</a>
+    <h1 class="page-title mt-1 mb-3">Solicitar cadastro</h1>
+
+    <div class="seg mb-3">
+      <a th:href="@{/cadastro(tipo='morador')}" th:classappend="${tipo == 'morador'} ? 'on'"><i class="bi bi-house"></i> Morador</a>
+      <a th:href="@{/cadastro(tipo='prestador')}" th:classappend="${tipo == 'prestador'} ? 'on'"><i class="bi bi-tools"></i> Prestador de serviço</a>
+    </div>
+
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <form th:action="${tipo == 'morador'} ? @{/cadastro/morador} : @{/cadastro/prestador}" method="post">
+      <div class="mb-2">
+        <label class="form-label" for="nome">Nome completo</label>
+        <input class="form-control" id="nome" name="nome" th:value="${nome}" placeholder="Digite seu nome completo" required>
+      </div>
+      <div class="mb-2">
+        <label class="form-label" for="email">E-mail</label>
+        <input type="email" class="form-control" id="email" name="email" th:value="${email}" placeholder="nome@exemplo.com" required>
+      </div>
+      <div class="mb-2">
+        <label class="form-label" for="telefone">Telefone</label>
+        <input class="form-control" id="telefone" name="telefone" th:value="${telefone}" placeholder="(00) 00000-0000">
+      </div>
+
+      <div class="mb-2" th:if="${tipo == 'morador'}">
+        <label class="form-label" for="unidade">Unidade</label>
+        <select class="form-select" id="unidade" name="unidadeId" required>
+          <option value="">Escolha bloco e apartamento</option>
+          <optgroup th:each="b : ${blocos}" th:label="'Bloco ' + ${b.nome}">
+            <option th:each="u : ${unidades}" th:if="${u.bloco.id == b.id}" th:value="${u.id}"
+                    th:text="'Bloco ' + ${b.nome} + ', apto ' + ${u.numero}" th:selected="${u.id == unidadeId}">Bloco A, apto 101</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <th:block th:if="${tipo == 'prestador'}">
+        <div class="mb-2">
+          <label class="form-label" for="documento">CPF ou CNPJ</label>
+          <input class="form-control" id="documento" name="documento" th:value="${documento}" placeholder="Somente números" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label" for="nomeFantasia">Nome comercial (opcional)</label>
+          <input class="form-control" id="nomeFantasia" name="nomeFantasia" th:value="${nomeFantasia}">
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Categorias que você atende</label>
+          <div class="bg-white border rounded-2 p-2">
+            <div class="form-check" th:each="c : ${categorias}">
+              <input class="form-check-input" type="checkbox" name="categoriaIds" th:value="${c.id}" th:id="'cat' + ${c.id}"
+                     th:checked="${#lists.contains(categoriaIds, c.id)}">
+              <label class="form-check-label" th:for="'cat' + ${c.id}" th:text="${c.nome}">Elétrica</label>
+            </div>
+          </div>
+        </div>
+      </th:block>
+
+      <div class="mb-2">
+        <label class="form-label" for="senha">Senha</label>
+        <input type="password" class="form-control" id="senha" name="senha" placeholder="Mínimo de 8 caracteres" required minlength="8">
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="confirmacao">Confirmar senha</label>
+        <input type="password" class="form-control" id="confirmacao" name="confirmacao" placeholder="Repita a senha" required>
+      </div>
+      <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" id="consentimento" name="consentimento" value="true" required>
+        <label class="form-check-label small" for="consentimento">Li e concordo com a Política de Privacidade (LGPD).
+          Meus dados serão usados apenas para o cadastro e os serviços do condomínio.</label>
+      </div>
+      <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Enviar para análise</button>
+    </form>
+    <div class="alert alert-info small py-2 mt-3"><i class="bi bi-info-circle-fill"></i> Seu cadastro será analisado pelo síndico.</div>
+  </div>
+</div>
+</body>
+</html>

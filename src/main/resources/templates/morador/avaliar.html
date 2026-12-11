@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Avaliar serviço')}"></head>
+<body>
+<div class="mobile-shell">
+  <div th:replace="~{fragments :: demoBar}"></div>
+  <div th:replace="~{fragments :: mobileTop}"></div>
+  <div class="phone-content">
+    <a th:href="@{/morador}" class="backlink"><i class="bi bi-arrow-left"></i> Voltar</a>
+    <h1 class="page-title mt-1 mb-3" th:text="'Avaliar serviço #' + ${s.id}">Avaliar serviço</h1>
+    <div th:replace="~{fragments :: flash}"></div>
+    <div class="req-card text-center">
+      <div class="req-cat" th:text="${s.prestador.nomeExibicao}">Monta Já</div>
+      <div class="meta" th:text="${s.categoria.nome} + ' · ' + ${s.descricao}"></div>
+    </div>
+    <form th:action="@{/morador/solicitacoes/{id}/avaliar(id=${s.id})}" method="post">
+      <label class="form-label d-block text-center">Sua nota</label>
+      <div class="stars-input mb-3">
+        <th:block th:each="n : ${#numbers.sequence(5, 1, -1)}">
+          <input type="radio" name="nota" th:id="'n' + ${n}" th:value="${n}" required>
+          <label th:for="'n' + ${n}" th:title="${n} + ' estrela(s)'"><i class="bi bi-star-fill"></i></label>
+        </th:block>
+      </div>
+      <label class="form-label" for="comentario">Comentário (opcional)</label>
+      <textarea class="form-control mb-2" id="comentario" name="comentario" rows="3" maxlength="500"></textarea>
+      <p class="small text-secondary">Cada serviço pode ser avaliado uma única vez; a nota atualiza a média do prestador (RN12).</p>
+      <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Enviar avaliação</button>
+    </form>
+  </div>
+  <nav th:replace="~{fragments :: bottomnav('inicio')}"></nav>
+</div>
+</body>
+</html>

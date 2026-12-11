@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Cadastros pendentes')}"></head>
+<body class="desk">
+<div th:replace="~{fragments :: demoBar}"></div>
+<header th:replace="~{fragments :: topbar}"></header>
+<div class="layout">
+  <nav th:replace="~{fragments :: sidebar('cadastros')}"></nav>
+  <main class="main">
+    <h1 class="h4 fw-bold mb-3">Cadastros pendentes</h1>
+    <div th:replace="~{fragments :: flash}"></div>
+    <p class="text-secondary small">Contas de morador e de prestador só são ativadas após a aprovação do síndico (RN01).</p>
+    <div class="panel">
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th>Nome</th><th>Perfil</th><th>Unidade / categorias</th><th>E-mail</th><th>Solicitado em</th><th></th></tr></thead>
+          <tbody>
+          <tr th:if="${#lists.isEmpty(pendentes)}"><td colspan="6" class="text-secondary">Nenhum cadastro pendente.</td></tr>
+          <tr th:each="u : ${pendentes}">
+            <td class="fw-semibold" th:text="${u.nome}">Thiago Alves</td>
+            <td th:text="${u.perfil.rotulo}">Morador</td>
+            <td th:text="${u.unidade != null ? u.unidade.descricao : 'Prestador de serviço'}">Bloco B, apto 404</td>
+            <td th:text="${u.email}"></td>
+            <td th:text="${#temporals.format(u.criadoEm, 'dd/MM/yyyy')}"></td>
+            <td class="text-end text-nowrap">
+              <form th:action="@{/sindico/cadastros/{id}/aprovar(id=${u.id})}" method="post" class="d-inline">
+                <button class="btn btn-success btn-sm"><i class="bi bi-check-lg"></i> Aprovar</button></form>
+              <form th:action="@{/sindico/cadastros/{id}/recusar(id=${u.id})}" method="post" class="d-inline"
+                    onsubmit="return confirm('Recusar este cadastro?');">
+                <button class="btn btn-outline-danger btn-sm"><i class="bi bi-x-lg"></i> Recusar</button></form>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

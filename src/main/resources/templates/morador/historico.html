@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Histórico da unidade')}"></head>
+<body>
+<div class="mobile-shell">
+  <div th:replace="~{fragments :: demoBar}"></div>
+  <div th:replace="~{fragments :: mobileTop}"></div>
+  <div class="phone-content">
+    <h1 class="page-title mb-1">Histórico da unidade</h1>
+    <div class="small text-secondary mb-3" th:text="${eu.unidade.descricao}">Bloco A, apto 101</div>
+    <div th:if="${#lists.isEmpty(itens)}" class="text-secondary">Nenhum serviço concluído nesta unidade.</div>
+    <div th:each="it : ${itens}" th:with="s=${it.solicitacao}" class="req-card">
+      <div class="d-flex justify-content-between">
+        <span class="req-id" th:text="'#' + ${s.id} + ' · ' + ${#temporals.format(s.concluidaEm, 'dd/MM/yyyy')}">#1015</span>
+        <span th:replace="~{fragments :: status(${s.status})}"></span>
+      </div>
+      <div class="req-cat" th:text="${s.categoria.nome}">Hidráulica</div>
+      <div class="meta" th:text="${s.descricaoExecucao}">Troca do sifão</div>
+      <div class="meta"><i class="bi bi-person-gear"></i> <span th:text="${s.prestador.nomeExibicao}"></span>
+        · <span th:text="'R$ ' + ${#numbers.formatDecimal(s.valorCobrado, 1, 'POINT', 2, 'COMMA')}"></span>
+        · solicitado por <span th:text="${s.morador.primeiroNome}"></span></div>
+      <div class="meta mt-1">
+        <span th:if="${it.emGarantia}" class="text-success"><i class="bi bi-shield-check"></i> Em garantia até
+          <span th:text="${#temporals.format(s.garantiaAte, 'dd/MM/yyyy')}"></span></span>
+        <span th:if="${!it.emGarantia and s.garantiaAte != null}" class="text-secondary"><i class="bi bi-shield"></i> Garantia encerrada em
+          <span th:text="${#temporals.format(s.garantiaAte, 'dd/MM/yyyy')}"></span></span>
+        <span th:if="${s.garantiaAte == null}" class="text-secondary">Sem garantia</span>
+      </div>
+    </div>
+  </div>
+  <nav th:replace="~{fragments :: bottomnav('historico')}"></nav>
+</div>
+</body>
+</html>

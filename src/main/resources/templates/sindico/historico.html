@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Histórico das unidades')}"></head>
+<body class="desk">
+<div th:replace="~{fragments :: demoBar}"></div>
+<header th:replace="~{fragments :: topbar}"></header>
+<div class="layout">
+  <nav th:replace="~{fragments :: sidebar('historico')}"></nav>
+  <main class="main">
+    <div class="d-flex flex-wrap align-items-end gap-2 mb-3">
+      <h1 class="h4 fw-bold mb-0 me-auto">Histórico das unidades</h1>
+      <form th:action="@{/sindico/historico}" method="get" class="d-flex gap-2">
+        <select class="form-select form-select-sm" name="unidade" onchange="this.form.submit()">
+          <option value="">Escolha a unidade</option>
+          <option th:each="u : ${unidades}" th:value="${u.id}" th:text="${u.descricao}"
+                  th:selected="${unidade != null and u.id == unidade.id}">Bloco A, apto 101</option>
+        </select>
+      </form>
+    </div>
+    <div class="panel" th:if="${unidade}">
+      <div class="panel-h" th:text="${unidade.descricao}">Bloco A, apto 101</div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th>Nº</th><th>Concluído em</th><th>Categoria</th><th>Serviço executado</th><th>Prestador</th><th>Valor</th><th>Garantia</th></tr></thead>
+          <tbody>
+          <tr th:if="${#lists.isEmpty(itens)}"><td colspan="7" class="text-secondary">Nenhum serviço concluído nesta unidade.</td></tr>
+          <tr th:each="it : ${itens}" th:with="s=${it.solicitacao}">
+            <td><a th:href="@{/sindico/solicitacoes/{id}(id=${s.id})}" th:text="'#' + ${s.id}"></a></td>
+            <td th:text="${#temporals.format(s.concluidaEm, 'dd/MM/yyyy')}"></td>
+            <td th:text="${s.categoria.nome}"></td>
+            <td th:text="${s.descricaoExecucao}"></td>
+            <td th:text="${s.prestador.nomeExibicao}"></td>
+            <td th:text="'R$ ' + ${#numbers.formatDecimal(s.valorCobrado, 1, 'POINT', 2, 'COMMA')}"></td>
+            <td>
+              <span th:if="${it.emGarantia}" class="text-success" th:text="'até ' + ${#temporals.format(s.garantiaAte, 'dd/MM/yyyy')}"></span>
+              <span th:if="${!it.emGarantia and s.garantiaAte != null}" class="text-secondary" th:text="'encerrada em ' + ${#temporals.format(s.garantiaAte, 'dd/MM/yyyy')}"></span>
+              <span th:if="${s.garantiaAte == null}" class="text-secondary">sem garantia</span>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

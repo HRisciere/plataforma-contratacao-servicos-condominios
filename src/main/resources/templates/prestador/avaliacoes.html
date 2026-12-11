@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Avaliações')}"></head>
+<body>
+<div class="mobile-shell">
+  <div th:replace="~{fragments :: demoBar}"></div>
+  <div th:replace="~{fragments :: mobileTop}"></div>
+  <div class="phone-content">
+    <h1 class="page-title mb-3">Avaliações recebidas</h1>
+    <div class="req-card text-center">
+      <div style="font-size: 34px; font-weight: 700" th:text="${prestador.mediaFormatada}">4,6</div>
+      <div><span th:replace="~{fragments :: estrelas(${prestador.mediaAvaliacao == null ? 0 : prestador.mediaAvaliacao.intValue()})}"></span></div>
+      <div class="meta" th:text="${prestador.totalAvaliacoes} + ' avaliações no total'">15 avaliações</div>
+      <div class="meta mt-1" th:if="${prestador.novo}">Prestador novo: apto até completar 3 avaliações (RN03).</div>
+      <div class="meta mt-1" th:unless="${prestador.novo}">É preciso manter média igual ou superior a 4,0 para receber solicitações (RN03).</div>
+    </div>
+    <div class="section-label">Nesta plataforma</div>
+    <div th:if="${#lists.isEmpty(avaliacoes)}" class="text-secondary small">Nenhuma avaliação registrada na plataforma ainda.</div>
+    <div th:each="a : ${avaliacoes}" class="req-card">
+      <div class="d-flex justify-content-between">
+        <span th:replace="~{fragments :: estrelas(${a.nota})}"></span>
+        <span class="meta" th:text="${#temporals.format(a.criadaEm, 'dd/MM/yyyy')}"></span>
+      </div>
+      <div class="meta" th:text="'#' + ${a.solicitacao.id} + ' · ' + ${a.solicitacao.unidade.rotulo} + ' · ' + ${a.solicitacao.categoria.nome}"></div>
+      <div class="mt-1" th:if="${a.comentario}" th:text="'“' + ${a.comentario} + '”'"></div>
+    </div>
+  </div>
+  <nav th:replace="~{fragments :: bottomnav('avaliacoes')}"></nav>
+</div>
+</body>
+</html>

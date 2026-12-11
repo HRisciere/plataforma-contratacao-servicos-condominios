@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Solicitações')}"></head>
+<body class="desk">
+<div th:replace="~{fragments :: demoBar}"></div>
+<header th:replace="~{fragments :: topbar}"></header>
+<div class="layout">
+  <nav th:replace="~{fragments :: sidebar('solicitacoes')}"></nav>
+  <main class="main">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+      <h1 class="h4 fw-bold mb-0 me-auto">Solicitações</h1>
+      <form th:action="@{/sindico/solicitacoes}" method="get" class="d-flex gap-2">
+        <select class="form-select form-select-sm" name="status" onchange="this.form.submit()">
+          <option value="">Todas as situações</option>
+          <option th:each="st : ${todosStatus}" th:value="${st}" th:text="${st.rotulo}" th:selected="${st == status}">Pendente</option>
+        </select>
+      </form>
+    </div>
+    <div class="panel">
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th>Nº</th><th>Aberta em</th><th>Morador</th><th>Unidade</th><th>Categoria</th><th>Prestador</th><th>Situação</th></tr></thead>
+          <tbody>
+          <tr th:if="${#lists.isEmpty(itens)}"><td colspan="7" class="text-secondary">Nenhuma solicitação.</td></tr>
+          <tr th:each="it : ${itens}" th:with="s=${it.solicitacao}">
+            <td><a class="fw-semibold" th:href="@{/sindico/solicitacoes/{id}(id=${s.id})}" th:text="'#' + ${s.id}">#1024</a></td>
+            <td th:text="${#temporals.format(s.criadaEm, 'dd/MM/yyyy')}"></td>
+            <td th:text="${s.morador.nome}"></td>
+            <td th:text="${s.unidade.rotulo}"></td>
+            <td th:text="${s.categoria.nome}"></td>
+            <td th:text="${s.prestador.nomeExibicao}"></td>
+            <td><span th:replace="~{fragments :: status(${s.status})}"></span></td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

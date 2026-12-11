@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Usuários')}"></head>
+<body class="desk">
+<div th:replace="~{fragments :: demoBar}"></div>
+<header th:replace="~{fragments :: topbar}"></header>
+<div class="layout">
+  <nav th:replace="~{fragments :: sidebar('usuarios')}"></nav>
+  <main class="main">
+    <h1 class="h4 fw-bold mb-3">Usuários</h1>
+    <div th:replace="~{fragments :: flash}"></div>
+    <form th:action="@{/admin/usuarios}" method="post" class="panel mb-3">
+      <div class="panel-h"><i class="bi bi-person-plus"></i> Novo usuário (síndico, portaria ou administrador)</div>
+      <div class="panel-b row g-2 align-items-end">
+        <div class="col-md-2"><label class="form-label">Perfil</label>
+          <select class="form-select" name="perfil"><option th:each="p : ${perfisCriaveis}" th:value="${p}" th:text="${p.rotulo}"></option></select></div>
+        <div class="col-md-3"><label class="form-label">Nome</label><input class="form-control" name="nome" required></div>
+        <div class="col-md-3"><label class="form-label">E-mail</label><input type="email" class="form-control" name="email" required></div>
+        <div class="col-md-2"><label class="form-label">Senha</label><input type="password" class="form-control" name="senha" minlength="8" required></div>
+        <div class="col-md-2"><button class="btn btn-primary w-100">Criar</button></div>
+      </div>
+      <div class="px-3 pb-3 small text-secondary">Moradores e prestadores solicitam o próprio cadastro, aprovado pelo síndico.</div>
+    </form>
+    <div class="panel">
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Unidade</th><th>Situação</th><th class="text-end">Ações</th></tr></thead>
+          <tbody>
+          <tr th:each="u : ${usuarios}">
+            <td th:text="${u.nome}"></td>
+            <td class="small" th:text="${u.email}"></td>
+            <td th:text="${u.perfil.rotulo}"></td>
+            <td th:text="${u.unidade != null ? u.unidade.rotulo : ''}"></td>
+            <td>
+              <form th:action="@{/admin/usuarios/{id}/situacao(id=${u.id})}" method="post" class="d-flex gap-1">
+                <select class="form-select form-select-sm" name="situacao" style="width: 130px" onchange="this.form.submit()"
+                        th:disabled="${u.id == eu.id}">
+                  <option th:each="s : ${situacoes}" th:value="${s}" th:text="${s.rotulo}" th:selected="${s == u.situacao}"></option>
+                </select>
+              </form>
+            </td>
+            <td class="text-end">
+              <form th:action="@{/admin/usuarios/{id}/senha(id=${u.id})}" method="post"
+                    onsubmit="return confirm('Gerar uma senha provisória para este usuário?');">
+                <button class="btn btn-outline-secondary btn-sm"><i class="bi bi-key"></i> Nova senha</button></form>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

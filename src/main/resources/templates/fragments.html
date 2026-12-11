@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(titulo)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${titulo} + ' · Parque das Flores'">Plataforma</title>
+  <link rel="stylesheet" th:href="@{/vendor/bootstrap.min.css}">
+  <link rel="stylesheet" th:href="@{/vendor/bootstrap-icons.min.css}">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<!-- Faixa do modo demonstração -->
+<div th:fragment="demoBar" th:if="${demo}" class="demo-bar">
+  <i class="bi bi-info-circle"></i> Dados fictícios · relógio simulado:
+  <strong th:text="${#temporals.format(agora, 'dd/MM/yyyy HH:mm')}">19/10/2026 09:40</strong>
+</div>
+
+<!-- Mensagens de resultado -->
+<div th:fragment="flash">
+  <div th:if="${sucesso}" class="alert alert-success d-flex gap-2 align-items-start py-2" role="alert">
+    <i class="bi bi-check-circle-fill"></i><span th:text="${sucesso}"></span></div>
+  <div th:if="${info}" class="alert alert-info d-flex gap-2 align-items-start py-2" role="alert">
+    <i class="bi bi-info-circle-fill"></i><span th:text="${info}"></span></div>
+  <div th:if="${erro}" class="alert alert-danger d-flex gap-2 align-items-start py-2" role="alert">
+    <i class="bi bi-x-circle-fill"></i><span th:text="${erro}"></span></div>
+</div>
+
+<!-- Cabeçalho das telas de celular (morador e prestador) -->
+<div th:fragment="mobileTop">
+  <div class="appbar">
+    <span class="brand-icon"><i class="bi bi-buildings"></i></span>
+    <div>
+      <div class="brand-title" th:text="${eu.condominio != null ? eu.condominio.nome : 'Plataforma'}">Residencial Parque das Flores</div>
+      <div class="brand-sub">Contratação de serviços</div>
+    </div>
+    <a class="bell" th:href="@{/notificacoes}" title="Notificações">
+      <i class="bi bi-bell"></i><span class="count" th:if="${naoLidas > 0}" th:text="${naoLidas}">1</span>
+    </a>
+  </div>
+  <div class="userbar">
+    <span class="avatar" th:text="${eu.iniciais}">AS</span>
+    <div>
+      <div class="uname" th:text="${eu.nome}">Ana Souza</div>
+      <div class="uprof" th:if="${eu.perfil.name() == 'MORADOR'}"
+           th:text="'Morador · ' + ${eu.unidade.descricao}">Morador · Bloco A, apto 101</div>
+      <div class="uprof" th:if="${eu.perfil.name() == 'PRESTADOR'}"
+           th:text="'Prestador · ' + ${prestador != null ? prestador.nomeExibicao : ''}">Prestador</div>
+    </div>
+    <form th:action="@{/sair}" method="post" class="ms-auto">
+      <button type="submit" class="linkbtn"><i class="bi bi-box-arrow-right"></i> Sair</button>
+    </form>
+  </div>
+</div>
+
+<!-- Navegação inferior (celular) -->
+<nav th:fragment="bottomnav(ativo)" class="bottomnav">
+  <th:block th:if="${eu.perfil.name() == 'MORADOR'}">
+    <a th:href="@{/morador}" th:classappend="${ativo == 'inicio'} ? 'active'"><i class="bi bi-house"></i>Início</a>
+    <a th:href="@{/morador/nova}" th:classappend="${ativo == 'nova'} ? 'active'"><i class="bi bi-plus-circle"></i>Solicitar</a>
+    <a th:href="@{/morador/historico}" th:classappend="${ativo == 'historico'} ? 'active'"><i class="bi bi-clock-history"></i>Histórico</a>
+    <a th:href="@{/notificacoes}" th:classappend="${ativo == 'avisos'} ? 'active'"><i class="bi bi-bell"></i>Avisos</a>
+  </th:block>
+  <th:block th:if="${eu.perfil.name() == 'PRESTADOR'}">
+    <a th:href="@{/prestador}" th:classappend="${ativo == 'inicio'} ? 'active'"><i class="bi bi-list-check"></i>Solicitações</a>
+    <a th:href="@{/prestador/avaliacoes}" th:classappend="${ativo == 'avaliacoes'} ? 'active'"><i class="bi bi-star"></i>Avaliações</a>
+    <a th:href="@{/notificacoes}" th:classappend="${ativo == 'avisos'} ? 'active'"><i class="bi bi-bell"></i>Avisos</a>
+  </th:block>
+</nav>
+
+<!-- Barra superior (telas grandes: síndico, portaria, administrador) -->
+<header th:fragment="topbar" class="topbar">
+  <span class="brand-icon"><i class="bi bi-buildings"></i></span>
+  <div>
+    <div class="brand-title" th:text="${eu.condominio != null ? eu.condominio.nome : 'Plataforma de serviços'}">Residencial Parque das Flores</div>
+    <div class="brand-sub">Contratação de serviços</div>
+  </div>
+  <div class="right">
+    <a class="bell" th:href="@{/notificacoes}" title="Notificações">
+      <i class="bi bi-bell"></i><span class="count" th:if="${naoLidas > 0}" th:text="${naoLidas}">3</span>
+    </a>
+    <span class="avatar" th:text="${eu.iniciais}">RA</span>
+    <div>
+      <div class="uname" th:text="${eu.nome}">Ricardo Almeida</div>
+      <div class="uprof" th:text="${eu.perfil.rotulo}">Síndico</div>
+    </div>
+    <form th:action="@{/sair}" method="post">
+      <button type="submit" class="linkbtn" title="Sair"><i class="bi bi-box-arrow-right"></i> Sair</button>
+    </form>
+  </div>
+</header>
+
+<!-- Menu lateral -->
+<nav th:fragment="sidebar(ativo)" class="sidebar">
+  <th:block th:if="${eu.perfil.name() == 'SINDICO'}">
+    <a class="nav-link" th:href="@{/sindico}" th:classappend="${ativo == 'painel'} ? 'active'"><i class="bi bi-speedometer2"></i>Painel</a>
+    <a class="nav-link" th:href="@{/sindico/solicitacoes}" th:classappend="${ativo == 'solicitacoes'} ? 'active'"><i class="bi bi-list-ul"></i>Solicitações</a>
+    <a class="nav-link" th:href="@{/sindico/cadastros}" th:classappend="${ativo == 'cadastros'} ? 'active'"><i class="bi bi-person-plus"></i>Cadastros pendentes
+      <span class="badge rounded-pill text-bg-danger" th:if="${cadastrosPendentes != null and cadastrosPendentes > 0}" th:text="${cadastrosPendentes}">1</span></a>
+    <a class="nav-link" th:href="@{/sindico/prestadores}" th:classappend="${ativo == 'prestadores'} ? 'active'"><i class="bi bi-person-badge"></i>Prestadores</a>
+    <a class="nav-link" th:href="@{/sindico/registros}" th:classappend="${ativo == 'registros'} ? 'active'"><i class="bi bi-door-open"></i>Registros de acesso</a>
+    <a class="nav-link" th:href="@{/sindico/historico}" th:classappend="${ativo == 'historico'} ? 'active'"><i class="bi bi-clock-history"></i>Histórico das unidades</a>
+    <a class="nav-link" th:href="@{/sindico/regras}" th:classappend="${ativo == 'regras'} ? 'active'"><i class="bi bi-journal-text"></i>Regras do condomínio</a>
+  </th:block>
+  <th:block th:if="${eu.perfil.name() == 'PORTARIA'}">
+    <a class="nav-link" th:href="@{/portaria}" th:classappend="${ativo == 'controle'} ? 'active'"><i class="bi bi-shield-check"></i>Controle de acesso</a>
+    <a class="nav-link" th:href="@{/portaria/registros}" th:classappend="${ativo == 'registros'} ? 'active'"><i class="bi bi-clock-history"></i>Registros de acesso</a>
+  </th:block>
+  <th:block th:if="${eu.perfil.name() == 'ADMIN'}">
+    <a class="nav-link" th:href="@{/admin}" th:classappend="${ativo == 'condominio'} ? 'active'"><i class="bi bi-buildings"></i>Condomínio e unidades</a>
+    <a class="nav-link" th:href="@{/admin/categorias}" th:classappend="${ativo == 'categorias'} ? 'active'"><i class="bi bi-tags"></i>Categorias</a>
+    <a class="nav-link" th:href="@{/admin/usuarios}" th:classappend="${ativo == 'usuarios'} ? 'active'"><i class="bi bi-people"></i>Usuários</a>
+  </th:block>
+  <div class="side-foot" th:if="${totalUnidades != null}">
+    <i class="bi bi-building"></i> <span th:text="${totalUnidades} + ' unidades'">64 unidades</span>
+  </div>
+</nav>
+
+<!-- Selo de situação -->
+<span th:fragment="status(st)" class="badge st" th:classappend="${st.css}" th:text="${st.rotulo}">Pendente</span>
+
+<!-- Estrelas da avaliação -->
+<span th:fragment="estrelas(n)" class="text-nowrap">
+  <i th:each="i : ${#numbers.sequence(1, 5)}" class="bi"
+     th:classappend="${i <= n} ? 'bi-star-fill star' : 'bi-star star-off'"></i>
+</span>
+
+<!-- Scripts -->
+<th:block th:fragment="scripts">
+  <script th:src="@{/vendor/bootstrap.bundle.min.js}"></script>
+</th:block>
+</body>
+</html>

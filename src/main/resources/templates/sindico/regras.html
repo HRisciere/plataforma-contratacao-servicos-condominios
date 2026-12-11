@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Regras do condomínio')}"></head>
+<body class="desk">
+<div th:replace="~{fragments :: demoBar}"></div>
+<header th:replace="~{fragments :: topbar}"></header>
+<div class="layout">
+  <nav th:replace="~{fragments :: sidebar('regras')}"></nav>
+  <main class="main" style="max-width: 760px">
+    <h1 class="h4 fw-bold mb-3">Regras do condomínio</h1>
+    <div th:replace="~{fragments :: flash}"></div>
+    <form th:action="@{/sindico/regras}" method="post" class="panel">
+      <div class="panel-h"><i class="bi bi-clock"></i> Dias e horários permitidos para serviços (regimento interno)</div>
+      <div class="panel-b">
+        <div class="row g-2 align-items-center mb-2" th:each="e : ${porDia}">
+          <div class="col-5">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" th:id="'ativo' + ${e.key}" th:name="'ativo' + ${e.key}" th:checked="${e.value != null}">
+              <label class="form-check-label" th:for="'ativo' + ${e.key}" th:text="${nomesDias[e.key]}">Segunda-feira</label>
+            </div>
+          </div>
+          <div class="col-3"><input type="time" class="form-control form-control-sm" th:name="'inicio' + ${e.key}"
+                                    th:value="${e.value != null ? e.value.horaInicio : '08:00'}"></div>
+          <div class="col-1 text-center small">às</div>
+          <div class="col-3"><input type="time" class="form-control form-control-sm" th:name="'fim' + ${e.key}"
+                                    th:value="${e.value != null ? e.value.horaFim : '17:00'}"></div>
+        </div>
+        <hr>
+        <div class="row g-2 align-items-center">
+          <div class="col-8"><label class="form-label mb-0" for="prazo">Prazo máximo de uma autorização de entrada (dias)</label></div>
+          <div class="col-4"><input type="number" min="1" max="90" class="form-control form-control-sm" id="prazo" name="prazoMaximo"
+                                    th:value="${eu.condominio.prazoMaxAutorizacaoDias}"></div>
+        </div>
+        <p class="small text-secondary mt-3 mb-0">A aprovação de uma solicitação só é aceita se o período de acesso respeitar estes horários e o prazo máximo (RN06).</p>
+        <button class="btn btn-primary mt-3">Salvar regras</button>
+      </div>
+    </form>
+  </main>
+</div>
+</body>
+</html>

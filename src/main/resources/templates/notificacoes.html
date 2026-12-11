@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Notificações')}"></head>
+<body th:with="celular=${eu.perfil.name() == 'MORADOR' or eu.perfil.name() == 'PRESTADOR'}"
+      th:classappend="${celular} ? '' : 'desk'">
+
+<!-- Lista de notificações (usada nos dois layouts); a definição não é exibida aqui. -->
+<th:block th:if="${false}"><th:block th:fragment="lista">
+  <div th:if="${#lists.isEmpty(notificacoes)}" class="text-secondary">Nenhuma notificação.</div>
+  <div th:each="n : ${notificacoes}" class="req-card d-flex gap-2" th:classappend="${!n.lida} ? 'border-primary'">
+    <i class="bi" th:classappend="${n.lida} ? 'bi-bell text-secondary' : 'bi-bell-fill text-accent'"></i>
+    <div>
+      <div th:text="${n.mensagem}">Mensagem</div>
+      <div class="meta mt-1" th:text="${#temporals.format(n.criadaEm, 'dd/MM/yyyy HH:mm')}">19/10/2026 08:50</div>
+    </div>
+  </div>
+</th:block></th:block>
+
+<div th:if="${celular}" class="mobile-shell">
+  <div th:replace="~{fragments :: demoBar}"></div>
+  <div th:replace="~{fragments :: mobileTop}"></div>
+  <div class="phone-content">
+    <h1 class="page-title mb-3">Notificações</h1>
+    <th:block th:insert="~{notificacoes :: lista}"></th:block>
+  </div>
+  <nav th:replace="~{fragments :: bottomnav('avisos')}"></nav>
+</div>
+
+<th:block th:unless="${celular}">
+  <div th:replace="~{fragments :: demoBar}"></div>
+  <header th:replace="~{fragments :: topbar}"></header>
+  <div class="layout">
+    <nav th:replace="~{fragments :: sidebar('')}"></nav>
+    <main class="main" style="max-width: 860px">
+      <h1 class="h4 fw-bold mb-3">Notificações</h1>
+      <th:block th:insert="~{notificacoes :: lista}"></th:block>
+    </main>
+  </div>
+</th:block>
+</body>
+</html>
